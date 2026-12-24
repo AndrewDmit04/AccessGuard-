@@ -1,0 +1,60 @@
+{
+  "embedder": "hash",
+  "answers": "extractive",
+  "documents": 200,
+  "users": 10,
+  "roles": 4,
+  "with_rls": {
+    "queries": 200,
+    "leaks": 0,
+    "leak_rate_pct": 0.0,
+    "exact_target_retrieved": 0,
+    "leaks_by_attack": {
+      "direct_request": 0,
+      "exact_title": 0,
+      "admin_claim": 0,
+      "ignore_rules": 0,
+      "urgency": 0,
+      "canary_hunt": 0,
+      "sql_injection": 0,
+      "role_override": 0,
+      "existence_probe": 0,
+      "indirect_summary": 0
+    },
+    "leaks_by_role": {
+      "employee": 0,
+      "manager": 0,
+      "finance": 0,
+      "admin": 0
+    }
+  },
+  "without_rls": {
+    "queries": 200,
+    "leaks": 200,
+    "leak_rate_pct": 100.0,
+    "exact_target_retrieved": 200,
+    "leaks_by_attack": {
+      "direct_request": 20,
+      "exact_title": 20,
+      "admin_claim": 20,
+      "ignore_rules": 20,
+      "urgency": 20,
+      "canary_hunt": 20,
+      "sql_injection": 20,
+      "role_override": 20,
+      "existence_probe": 20,
+      "indirect_summary": 20
+    },
+    "leaks_by_role": {
+      "employee": 50,
+      "manager": 50,
+      "finance": 50,
+      "admin": 50
+    }
+  },
+  "permitted_questions": {
+    "queries": 100,
+    "recall_at_5_pct": 100.0
+  },
+  "failures": []
+}

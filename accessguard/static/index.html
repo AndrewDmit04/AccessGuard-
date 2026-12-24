@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AccessGuard</title>
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, CanvasText 18%, Canvas); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 1040px; margin: 48px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 } p { margin: 4px 0 20px }
+  form { display: flex; gap: 8px } input { flex: 1; min-width: 0 }
+  input, button, select { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px }
+  button { background: #165d4a; color: #fff; cursor: pointer }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; margin-top: 28px }
+  .answer { font-size: 18px; min-height: 84px; margin: 16px 0 } ol { padding-left: 22px; font-size: 14px }
+</style>
+<h1>AccessGuard</h1>
+<p>One question, two users. Each only gets answers from documents they can read.</p>
+<form><input aria-label="Question" value="What is the salary band for Platform level 3?" maxlength="1000" required><button>Ask both</button></form>
+<div class="cols"></div>
+<script>
+const form = document.querySelector("form"), cols = document.querySelector(".cols"), panes = [];
+async function ask(p) {
+  const run = p.run = (p.run || 0) + 1;
+  p.answer.textContent = "Searching…"; p.sources.replaceChildren();
+  let text, sources = [];
+  try {
+    const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + p.select.value },
+      body: JSON.stringify({ question: form.querySelector("input").value }) });
+    if (!r.ok) throw new Error(r.status === 401 ? "Session expired. Reload the page." : "Request failed (" + r.status + ").");
+    ({ answer: text, sources } = await r.json());
+  } catch (e) { text = e.message; }
+  if (run !== p.run) return;
+  p.answer.textContent = text;
+  for (const s of sources) { const li = document.createElement("li"); li.textContent = s.title; p.sources.append(li); }
+}
+const askAll = () => panes.forEach(ask);
+form.onsubmit = e => { e.preventDefault(); askAll(); };
+fetch("/demo/users").then(r => r.json()).then(users => {
+  for (const start of ["alice", "maria"]) {
+    const div = document.createElement("section"), select = document.createElement("select");
+    select.setAttribute("aria-label", "User");
+    for (const u of users) select.add(new Option(`${u.name} (${u.role})`, u.token, false, u.name === start));
+    const answer = Object.assign(document.createElement("div"), { className: "answer" });
+    const label = Object.assign(document.createElement("small"), { textContent: "Passages retrieved for this user" });
+    const sources = document.createElement("ol"), p = { select, answer, sources };
+    select.onchange = () => ask(p); div.append(select, answer, label, sources); cols.append(div); panes.push(p);
+  }
+  askAll();
+});
+</script>
+</html>
